@@ -305,50 +305,6 @@ namespace carsxe
             return await GetAsync("v1/ymm-options", parameters ?? new Dictionary<string, string>()).ConfigureAwait(false);
         }
 
-        // ownershipVin: GET /v1/ownership/vin
-        // Required: vin
-        // Optional: include
-        public async Task<JsonDocument> OwnershipVin(IDictionary<string, string> parameters)
-        {
-            if (parameters == null) throw new ArgumentNullException(nameof(parameters));
-            Require((parameters.ContainsKey("vin") && !string.IsNullOrWhiteSpace(parameters["vin"]), "vin"));
-            return await GetAsync("v1/ownership/vin", parameters).ConfigureAwait(false);
-        }
-
-        // ownershipPerson: GET /v1/ownership/person
-        // Required: first_name, last_name, address, zip
-        // Optional: include
-        public async Task<JsonDocument> OwnershipPerson(IDictionary<string, string> parameters)
-        {
-            if (parameters == null) throw new ArgumentNullException(nameof(parameters));
-            Require((parameters.ContainsKey("first_name") && !string.IsNullOrWhiteSpace(parameters["first_name"]), "first_name"),
-                    (parameters.ContainsKey("last_name") && !string.IsNullOrWhiteSpace(parameters["last_name"]), "last_name"),
-                    (parameters.ContainsKey("address") && !string.IsNullOrWhiteSpace(parameters["address"]), "address"),
-                    (parameters.ContainsKey("zip") && !string.IsNullOrWhiteSpace(parameters["zip"]), "zip"));
-            return await GetAsync("v1/ownership/person", parameters).ConfigureAwait(false);
-        }
-
-        // ownershipAddress: GET /v1/ownership/address
-        // Required: address, zip
-        // Optional: include, variant
-        public async Task<JsonDocument> OwnershipAddress(IDictionary<string, string> parameters)
-        {
-            if (parameters == null) throw new ArgumentNullException(nameof(parameters));
-            Require((parameters.ContainsKey("address") && !string.IsNullOrWhiteSpace(parameters["address"]), "address"),
-                    (parameters.ContainsKey("zip") && !string.IsNullOrWhiteSpace(parameters["zip"]), "zip"));
-            return await GetAsync("v1/ownership/address", parameters).ConfigureAwait(false);
-        }
-
-        // ownershipZip: GET /v1/ownership/zip
-        // Required: zip
-        // Optional: gender, min_age, max_age, income, page, limit, include, variant
-        public async Task<JsonDocument> OwnershipZip(IDictionary<string, string> parameters)
-        {
-            if (parameters == null) throw new ArgumentNullException(nameof(parameters));
-            Require((parameters.ContainsKey("zip") && !string.IsNullOrWhiteSpace(parameters["zip"]), "zip"));
-            return await GetAsync("v1/ownership/zip", parameters).ConfigureAwait(false);
-        }
-
         public async ValueTask DisposeAsync()
         {
             if (_disposeHttpClient)
