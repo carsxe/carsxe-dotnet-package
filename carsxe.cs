@@ -77,7 +77,7 @@ namespace carsxe
             var content = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!res.IsSuccessStatusCode)
             {
-                throw new HttpRequestException($"Request to {url} failed with {(int)res.StatusCode}: {res.ReasonPhrase}. Body: {content}");
+                throw new HttpRequestException(HideKey($"Request to {_baseUrl}/{endpoint} failed with {(int)res.StatusCode}: {res.ReasonPhrase}. Body: {content}"));
             }
             return content;
         }
@@ -101,10 +101,15 @@ namespace carsxe
             var resp = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!res.IsSuccessStatusCode)
             {
-                throw new HttpRequestException($"POST to {url} failed with {(int)res.StatusCode}: {res.ReasonPhrase}. Body: {resp}");
+                throw new HttpRequestException(HideKey($"POST to {_baseUrl}/{endpoint} failed with {(int)res.StatusCode}: {res.ReasonPhrase}. Body: {resp}"));
             }
             return JsonDocument.Parse(resp);
         }
+
+        // The response body can repeat the API key.
+        private string HideKey(string text) => _apiKey.Length == 0
+            ? text
+            : text.Replace(_apiKey, "[REDACTED]").Replace(Uri.EscapeDataString(_apiKey), "[REDACTED]");
 
         private static void Require(params (bool condition, string name)[] checks)
         {
