@@ -454,6 +454,334 @@ var lienAndTheft = carsxe.LienAndTheft(new Dictionary<string, string> { { "vin",
 
 ---
 
+> **Version note:** The 14 methods below, from `RecallsCampaigns` to `WatchlistEvents`, need the next `CarsXE` release after 2.0.1. They are not in 2.0.1 and earlier, so code that calls them does not compile.
+
+Methods for `GET` endpoints take a `Dictionary<string, string>`. Methods with a JSON body take an object, such as an anonymous type, with the field names shown below. `VehicleClassify` takes the image URL.
+
+### `RecallsCampaigns` – Look up a manufacturer [recall campaign](https://carsxe.com/recalls-campaigns) code
+
+`GET /v1/recalls-campaigns`
+
+**Required:**
+
+- `make`
+- `code`
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var campaign = carsxe.RecallsCampaigns(new Dictionary<string, string>
+{
+    { "make", "volkswagen" },
+    { "code", "37M2" }
+}).Result;
+```
+
+---
+
+### `RecallsCampaignsBulk` – Look up 1 to 100 [recall campaign](https://carsxe.com/recalls-campaigns) codes for one make
+
+`POST /v1/recalls-campaigns/bulk`
+
+**Required:**
+
+- `make`
+- `codes` (array of 1 to 100 codes)
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var campaigns = carsxe.RecallsCampaignsBulk(new
+{
+    make = "volkswagen",
+    codes = new[] { "37M2", "37M3" }
+}).Result;
+```
+
+---
+
+### `VehicleDimensions` – Get measurements, parking category and weight class
+
+`GET /v1/vehicle/dimensions`
+
+**Required (exactly one set):**
+
+- `vin`
+- or `plate` and `state` (US)
+- or `year`, `make`, `model` and `trim`
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var dimensions = carsxe.VehicleDimensions(new Dictionary<string, string> { { "vin", "3TMKB5FNXRM012539" } }).Result;
+```
+
+---
+
+### `VehicleClassify` – Get the same dimensions data from a photo of one US plate
+
+`POST /v1/vehicle/classify`
+
+**Required:**
+
+- `imageUrl` (public image URL)
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var classified = carsxe.VehicleClassify("https://example.com/us-plate.jpg").Result;
+```
+
+---
+
+### `VehicleTco` – Project the [total cost of ownership](https://carsxe.com/vehicle-tco)
+
+`GET /v1/vehicle/tco`
+
+Available on request.
+
+**Required:**
+
+- `vin`
+- `zip` (string, to keep leading zeros)
+- `annual_miles`
+
+**Optional:**
+
+- `years`
+
+**Example:**
+
+```csharp
+var tco = carsxe.VehicleTco(new Dictionary<string, string>
+{
+    { "vin", "4T1BF1FK6HU280187" },
+    { "zip", "20878" },
+    { "annual_miles", "12000" }
+}).Result;
+```
+
+---
+
+### `CollateralScore` – Score vehicle collateral risk for lenders
+
+`POST /v1/vehicle/collateral-score`
+
+Available on request.
+
+**Required:**
+
+- `vin`
+- `mileage`
+- `zip` (string, to keep leading zeros)
+
+**Optional:**
+
+- `loan_term_months`
+
+**Example:**
+
+```csharp
+var loan = new { vin = "3TMKB5FNXRM012539", mileage = 42000, zip = "20878", loan_term_months = 48 };
+var score = carsxe.CollateralScore(loan).Result;
+```
+
+---
+
+### `CollateralScoreBatchSubmit` – Score 1 to 500 vehicles in one batch
+
+`POST /v1/vehicle/collateral-score/batch`
+
+Available on request.
+
+**Required:**
+
+- `vehicles` (array of objects with the `CollateralScore` parameters)
+
+**Optional:**
+
+- `webhook_url`
+
+**Example:**
+
+```csharp
+var scoreBatch = carsxe.CollateralScoreBatchSubmit(new { vehicles = new[] { loan } }).Result;
+```
+
+---
+
+### `CollateralScoreBatchStatus` – Get batch progress and results
+
+`GET /v1/vehicle/collateral-score/batch`
+
+Available on request.
+
+**Required:**
+
+- `batch_id`
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var batchId = scoreBatch.RootElement.GetProperty("batch_id").GetString()!;
+var scoreResults = carsxe.CollateralScoreBatchStatus(new Dictionary<string, string> { { "batch_id", batchId } }).Result;
+```
+
+---
+
+### `WatchlistRegister` – Monitor 1 to 25 VINs and get webhooks for recall and value changes
+
+`POST /v1/watchlist/register`
+
+VIN Watchlist requires credit billing. Store the `webhook_secret` returned for each VIN. You need it to verify webhooks.
+
+**Required:**
+
+- `vins` (array of 1 to 25 VINs)
+- `events` (array of `recall_new`, `recall_remedy_available`, `value_shift`)
+- `webhook_url`
+
+**Optional:**
+
+- `value_alert` (object with `interval_days`, `threshold_percent`, `comparison_days`; only with `value_shift`)
+- `metadata` (object)
+
+**Example:**
+
+```csharp
+var registered = carsxe.WatchlistRegister(new
+{
+    vins = new[] { "1HGCV1F34LA000001" },
+    events = new[] { "recall_new", "recall_remedy_available", "value_shift" },
+    webhook_url = "https://example.com/webhooks/carsxe-watchlist",
+    value_alert = new { interval_days = 7, threshold_percent = 8, comparison_days = 30 }
+}).Result;
+```
+
+---
+
+### `WatchlistUnregister` – Stop monitoring 1 to 25 VINs
+
+`DELETE /v1/watchlist/unregister`
+
+**Required:**
+
+- `vins` (array of 1 to 25 VINs)
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var unregistered = carsxe.WatchlistUnregister(new { vins = new[] { "1HGCV1F34LA000001" } }).Result;
+```
+
+---
+
+### `Watchlist` – List monitored VINs
+
+`GET /v1/watchlist`
+
+**Required:**
+
+- None
+
+**Optional:**
+
+- `limit`
+- `cursor` (the `next_cursor` of the previous page)
+
+**Example:**
+
+```csharp
+var watched = carsxe.Watchlist(new Dictionary<string, string> { { "limit", "25" } }).Result;
+```
+
+---
+
+### `WatchlistDashboard` – Get a summary of the monitored fleet
+
+`GET /v1/watchlist/dashboard`
+
+**Required:**
+
+- None
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var fleet = carsxe.WatchlistDashboard().Result;
+```
+
+---
+
+### `WatchlistTest` – Send a test webhook event for a registered VIN
+
+`POST /v1/watchlist/test`
+
+**Required:**
+
+- `vin`
+
+**Optional:**
+
+- None
+
+**Example:**
+
+```csharp
+var test = carsxe.WatchlistTest(new { vin = "1HGCV1F34LA000001" }).Result;
+```
+
+---
+
+### `WatchlistEvents` – List webhook events and delivery status
+
+`GET /v1/watchlist/events`
+
+**Required:**
+
+- None
+
+**Optional:**
+
+- `limit`
+- `cursor` (the `next_cursor` of the previous page)
+
+**Example:**
+
+```csharp
+var events = carsxe.WatchlistEvents(new Dictionary<string, string> { { "limit", "25" } }).Result;
+```
+
+---
+
 ## Async/Await Usage (Recommended)
 
 For better performance and non-blocking operations, use async/await instead of .Result:
