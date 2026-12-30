@@ -1,4 +1,4 @@
-// Checks the method, path, query and body of each vehicle, campaign and watchlist request.
+// Checks the method, path, query and body of each plate decoder, vehicle, campaign and watchlist request.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,6 +57,22 @@ static class EndpointTest
         {
             if (problem != "") failures++;
             Console.WriteLine(problem == "" ? $"ok: {name}" : $"FAIL: {name}: {problem}");
+        }
+
+        // PlateDecoder adds the default country to the request, not to the caller's dictionary.
+        foreach (var (parameters, query) in new[]
+        {
+            (Params(("plate", "7XER187"), ("state", "CA")), "plate=7XER187&state=CA&country=US"),
+            (Params(("plate", "7XER187"), ("state", "CA"), ("country", " ")), "plate=7XER187&state=CA&country=US"),
+            (Params(("plate", "7XER187"), ("state", "ON"), ("country", "CA")), "plate=7XER187&state=ON&country=CA"),
+            // The copy keeps the caller's comparer, so other letter cases still work.
+            (new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Plate"] = "7XER187", ["State"] = "CA" }, "Plate=7XER187&State=CA&country=US"),
+        })
+        {
+            var before = parameters.ToArray();
+            await Sends("GET", "/v2/platedecoder", query, null, c => c.PlateDecoder(parameters));
+            Report("PlateDecoder does not change the caller's dictionary",
+                parameters.SequenceEqual(before) ? "" : $"it is now {string.Join(", ", parameters)}");
         }
 
         await Sends("GET", "/v1/recalls-campaigns", "make=land%20rover&code=37M2", null,

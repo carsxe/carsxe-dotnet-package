@@ -236,7 +236,11 @@ namespace carsxe
             // default country to US if not supplied
             if (!parameters.ContainsKey("country") || string.IsNullOrWhiteSpace(parameters["country"]))
             {
-                parameters["country"] = "US";
+                // Copy first, so the caller's dictionary does not change. Keep its comparer for the lookups below.
+                parameters = new Dictionary<string, string>(parameters, (parameters as Dictionary<string, string>)?.Comparer)
+                {
+                    ["country"] = "US"
+                };
             }
 
             var country = parameters["country"]?.Trim().ToLowerInvariant() ?? "us";
