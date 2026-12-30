@@ -200,6 +200,15 @@ namespace carsxe
             return await GetAsync("v2/marketvalue", parameters).ConfigureAwait(false);
         }
 
+        // marketValueV1: GET /marketvalue. Legacy v1 endpoint, use MarketValue (v2) for new code.
+        // Required: vin
+        // Optional: format (keep the default, json, because this method parses JSON)
+        public async Task<JsonDocument> MarketValueV1(IDictionary<string, string> parameters)
+        {
+            RequireParams(parameters, "vin");
+            return await GetAsync("marketvalue", parameters).ConfigureAwait(false);
+        }
+
         // history: GET /history
         // Required: vin
         public async Task<JsonDocument> History(IDictionary<string, string> parameters)

@@ -112,6 +112,8 @@ async Task Check<T>(string name, string key, HttpClient http, string baseUrl, st
     var client = new CarsXE(key, http, baseUrl);
     await CheckCall<T>($"GET {name}", key, expected,
         () => client.Specs(new Dictionary<string, string> { ["vin"] = "WBAFR7C57CC811956" }));
+    await CheckCall<T>($"GET v1 {name}", key, expected,
+        () => client.MarketValueV1(new Dictionary<string, string> { ["vin"] = "WBAFR7C57CC811956" }));
     await CheckCall<T>($"POST {name}", key, expected,
         () => client.RecallsBatchSubmit(new { vins = new[] { "WBAFR7C57CC811956" } }));
     await CheckCall<T>($"DELETE {name}", key, expected,

@@ -1,4 +1,4 @@
-// Checks the method, path, query and body of each plate decoder, vehicle, campaign and watchlist request.
+// Checks the method, path, query and body of each market value, plate decoder, vehicle, campaign and watchlist request.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,6 +58,15 @@ static class EndpointTest
             if (problem != "") failures++;
             Console.WriteLine(problem == "" ? $"ok: {name}" : $"FAIL: {name}: {problem}");
         }
+
+        await Sends("GET", "/v2/marketvalue", "vin=VIN&state=CA", null,
+            c => c.MarketValue(Params(("vin", "VIN"), ("state", "CA"))));
+        await Sends("GET", "/marketvalue", "vin=VIN", null,
+            c => c.MarketValueV1(Params(("vin", "VIN"))));
+        // The API can answer with JSON when XML was requested. It ignores the case of format.
+        foreach (var format in new[] { "json", "xml", "XML" })
+            await Sends("GET", "/marketvalue", $"vin=VIN&format={format}", null,
+                c => c.MarketValueV1(Params(("vin", "VIN"), ("format", format))));
 
         // PlateDecoder adds the default country to the request, not to the caller's dictionary.
         foreach (var (parameters, query) in new[]
@@ -124,6 +133,7 @@ static class EndpointTest
         // Leave out each required field in turn.
         var get = new (string Name, Func<CarsXE, IDictionary<string, string>, Task> Call, string[] Required)[]
         {
+            ("MarketValueV1", (c, p) => c.MarketValueV1(p), new[] { "vin" }),
             ("RecallsCampaigns", (c, p) => c.RecallsCampaigns(p), new[] { "make", "code" }),
             ("VehicleTco", (c, p) => c.VehicleTco(p), new[] { "vin", "zip", "annual_miles" }),
             ("CollateralScoreBatchStatus", (c, p) => c.CollateralScoreBatchStatus(p), new[] { "batch_id" }),
