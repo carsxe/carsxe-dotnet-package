@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>2.0.1</Version>
+    <Version>2.1.0</Version>
     <PackageId>CarsXE</PackageId>
     <Authors>Omar-Walied,CarXE_Developer</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
