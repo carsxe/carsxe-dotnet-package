@@ -159,7 +159,7 @@ var marketvalue = carsxe.MarketValue(new Dictionary<string, string>
 
 This is the legacy v1 endpoint (`GET /marketvalue`). It still works for existing integrations. For new code, use `MarketValue` (v2), which also supports `state`, `mileage` and `condition`.
 
-> **Version note:** This method needs the next `CarsXE` release after 2.0.1. It is not in 2.0.1 and earlier, so code that calls it does not compile.
+> **Note:** This method is not in every release. In a release without it, code that calls it does not compile. To upgrade to the newest release, run `dotnet add package CarsXE`. If it is still missing, it is not published yet.
 
 **Required:**
 
@@ -476,7 +476,7 @@ var lienAndTheft = carsxe.LienAndTheft(new Dictionary<string, string> { { "vin",
 
 ---
 
-> **Version note:** The 14 methods below, from `RecallsCampaigns` to `WatchlistEvents`, need the next `CarsXE` release after 2.0.1. They are not in 2.0.1 and earlier, so code that calls them does not compile.
+> **Note:** The 14 methods below, from `RecallsCampaigns` to `WatchlistEvents`, are not in every release. In a release without them, code that calls them does not compile. To upgrade to the newest release, run `dotnet add package CarsXE`. If they are still missing, they are not published yet.
 
 Methods for `GET` endpoints take a `Dictionary<string, string>`. Methods with a JSON body take an object, such as an anonymous type, with the field names shown below. `VehicleClassify` takes the image URL.
 
